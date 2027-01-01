@@ -1,0 +1,17 @@
+{
+  "name": "1000 km eesmärk 2027",
+  "short_name": "1000 km",
+  "description": "2027. aasta 1000 km kõndimise eesmärgi jälgija",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
