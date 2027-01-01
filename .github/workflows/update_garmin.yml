@@ -1,1 +1,40 @@
+name: Uuenda Garmini andmeid
+
+on:
+  schedule:
+    # Käivitub iga päev kell 06:00, 12:00, 18:00 ja 21:00 UTC (Eestis +2/+3h)
+    - cron: '0 6,12,18,21 * * *'
+  workflow_dispatch: # Lubab käivitada käsitsi GitHubi nupust
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Laadi repo failid
+        uses: actions/checkout@v4
+
+      - name: Seadista Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Paigalda garminconnect
+        run: pip install garminconnect
+
+      - name: Tõmba Garmini jalutuskäigud
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        run: python fetch_garmin.py
+
+      - name: Salvesta uued andmed reposse
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add data.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Uuenda Garmini jalutuskäikude andmeid" && git push)
 
