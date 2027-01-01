@@ -1,0 +1,15 @@
+{
+  "year": 2027,
+  "goal_km": 1000.0,
+  "total_km": 3.18,
+  "walk_count": 1,
+  "last_updated": "2027-01-01T11:50:15.909989+00:00",
+  "recent_walks": [
+    {
+      "date": "2027-01-01",
+      "name": "Saku Walking",
+      "distance_km": 3.18,
+      "duration_min": 42
+    }
+  ]
+}
