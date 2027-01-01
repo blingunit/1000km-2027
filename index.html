@@ -1,1 +1,371 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1000 km eesmärk 2027</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .updated {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .big-number {
+      font-size: 2.75rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .big-number span {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .badge.ahead { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .badge.behind { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+    .progress-wrap {
+      position: relative;
+      height: 18px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+
+    .expected-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #fff;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .walk-list {
+      list-style: none;
+    }
+
+    .walk-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .walk-item:last-child { border-bottom: none; }
+
+    .walk-date {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .walk-km {
+      font-weight: 700;
+      color: var(--blue);
+      white-space: nowrap;
+      margin-left: 12px;
+    }
+
+    .error {
+      color: var(--amber);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🚶 1000 km eesmärk 2027</h1>
+      <div class="updated" id="lastUpdated">Laen andmeid...</div>
+    </header>
+
+    <div class="card">
+      <div class="hero-top">
+        <div class="big-number" id="totalKm">0,0 <span>/ 1000 km</span></div>
+        <div class="badge ahead" id="statusBadge">Laen...</div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        <div class="expected-marker" id="expectedMarker" style="left: 0%;" title="Tänane päevanorm"></div>
+      </div>
+
+      <div class="progress-meta">
+        <span id="percentDone">0% tehtud</span>
+        <span id="expectedText">Tänane norm: 0,0 km</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="stat-card">
+        <div class="stat-label">Veel minna</div>
+        <div class="stat-value" id="remainingKm">-</div>
+        <div class="stat-sub" id="remainingDays">-</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Uus päevanorm</div>
+        <div class="stat-value" id="newDailyNorm">-</div>
+        <div class="stat-sub">Baasnorm: 2,74 km/p</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Sinu keskmine</div>
+        <div class="stat-value" id="avgPerDay">-</div>
+        <div class="stat-sub" id="walkCount">-</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Prognoositud lõpp</div>
+        <div class="stat-value" id="projectedDate">-</div>
+        <div class="stat-sub">Praeguse tempoga</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Viimased jalutuskäigud</div>
+      <ul class="walk-list" id="walkList">
+        <li class="walk-item" style="color: var(--muted);">Andmeid laetakse...</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const GOAL_KM = 1000;
+    const YEAR = 2027;
+    const DAYS_IN_YEAR = 365;
+    const BASE_DAILY_NORM = GOAL_KM / DAYS_IN_YEAR;
+
+    function fmt(num, decimals = 1) {
+      return num.toFixed(decimals).replace(".", ",");
+    }
+
+    function getDayOfYear(date) {
+      if (date.getFullYear() < YEAR) return 1;
+      if (date.getFullYear() > YEAR) return DAYS_IN_YEAR;
+      const start = new Date(YEAR, 0, 1);
+      const diff = date - start;
+      return Math.min(DAYS_IN_YEAR, Math.max(1, Math.floor(diff / 86400000) + 1));
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("data.json faili ei leitud veel");
+        const data = await res.json();
+        render(data);
+      } catch (err) {
+        document.getElementById("lastUpdated").innerHTML =
+          `<span class="error">Ootan esimest Garmini sünkroonimist...</span>`;
+        document.getElementById("walkList").innerHTML =
+          `<li class="walk-item" style="color: var(--muted);">Käivita GitHub Actions töö, et andmed alla laadida.</li>`;
+      }
+    }
+
+    function render(data) {
+      const totalKm = data.total_km || 0;
+      const today = new Date();
+      const dayOfYear = getDayOfYear(today);
+      const expectedKm = dayOfYear * BASE_DAILY_NORM;
+      const diffKm = totalKm - expectedKm;
+      const remainingKm = Math.max(0, GOAL_KM - totalKm);
+      const remainingDays = Math.max(0, DAYS_IN_YEAR - dayOfYear);
+      const newDailyNorm = remainingDays > 0 ? remainingKm / remainingDays : remainingKm;
+      const avgPerDay = totalKm / dayOfYear;
+
+      // Põhinumber
+      document.getElementById("totalKm").innerHTML = `${fmt(totalKm, 1)} <span>/ ${GOAL_KM} km</span>`;
+
+      // Graafikust ees / maas
+      const badge = document.getElementById("statusBadge");
+      if (diffKm >= 0) {
+        badge.className = "badge ahead";
+        badge.textContent = `+${fmt(diffKm, 1)} km graafikust ees`;
+      } else {
+        badge.className = "badge behind";
+        badge.textContent = `${fmt(Math.abs(diffKm), 1)} km maas (tee järgi)`;
+      }
+
+      // Progressiriba
+      const pct = Math.min(100, (totalKm / GOAL_KM) * 100);
+      const expectedPct = Math.min(100, (expectedKm / GOAL_KM) * 100);
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("expectedMarker").style.left = `${expectedPct}%`;
+      document.getElementById("percentDone").textContent = `${fmt(pct, 1)}% tehtud`;
+      document.getElementById("expectedText").textContent = `Tänane norm (${dayOfYear}. päev): ${fmt(expectedKm, 1)} km`;
+
+      // Kaardid
+      document.getElementById("remainingKm").textContent = `${fmt(remainingKm, 1)} km`;
+      document.getElementById("remainingDays").textContent = `${remainingDays} päeva aasta lõpuni`;
+
+      document.getElementById("newDailyNorm").textContent = `${fmt(newDailyNorm, 2)} km/p`;
+      document.getElementById("avgPerDay").textContent = `${fmt(avgPerDay, 2)} km/p`;
+      document.getElementById("walkCount").textContent = `${data.walk_count || 0} jalutuskäiku`;
+
+      // Prognoositud lõpp
+      if (totalKm >= GOAL_KM) {
+        document.getElementById("projectedDate").textContent = "Tehtud! 🎉";
+      } else if (avgPerDay > 0) {
+        const totalDaysNeeded = Math.ceil(GOAL_KM / avgPerDay);
+        const proj = new Date(YEAR, 0, 1);
+        proj.setDate(proj.getDate() + totalDaysNeeded - 1);
+        document.getElementById("projectedDate").textContent = proj.toLocaleDateString("et-EE", {
+          day: "numeric", month: "short", year: proj.getFullYear() !== YEAR ? "numeric" : undefined
+        });
+      } else {
+        document.getElementById("projectedDate").textContent = "-";
+      }
+
+      // Viimati uuendatud
+      if (data.last_updated) {
+        const d = new Date(data.last_updated);
+        document.getElementById("lastUpdated").textContent =
+          `Uuendatud: ${d.toLocaleString("et-EE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
+      }
+
+      // Viimased jalutuskäigud
+      const list = document.getElementById("walkList");
+      const walks = data.recent_walks || [];
+      if (walks.length === 0) {
+        list.innerHTML = `<li class="walk-item" style="color: var(--muted);">2027. aastal pole veel jalutuskäike lisatud.</li>`;
+      } else {
+        list.innerHTML = walks.map(w => `
+          <li class="walk-item">
+            <div>
+              <div>${w.name}</div>
+              <div class="walk-date">${w.date} · ${w.duration_min} min</div>
+            </div>
+            <div class="walk-km">${fmt(w.distance_km, 2)} km</div>
+          </li>
+        `).join("");
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
 
