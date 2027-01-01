@@ -9,14 +9,12 @@
     :root {
       --bg: #0b1120;
       --card: #151f32;
-      --card-hover: #1b2840;
       --border: #26344d;
       --text: #f8fafc;
       --muted: #94a3b8;
       --green: #22c55e;
       --red: #ef4444;
       --blue: #38bdf8;
-      --purple: #a78bfa;
       --amber: #f59e0b;
     }
 
@@ -55,13 +53,74 @@
       color: var(--muted);
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .updated {
       font-size: 0.85rem;
       color: var(--muted);
       background: var(--card);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 7px 12px;
       border-radius: 999px;
+    }
+
+    .sync-btn {
+      background: var(--blue);
+      color: #0b1120;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .sync-btn:hover { opacity: 0.9; }
+    .sync-btn:active { transform: scale(0.97); }
+    .sync-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .token-reset {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .token-reset:hover { color: var(--text); border-color: var(--muted); }
+
+    .sync-status {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--blue);
+    }
+
+    .sync-status.error {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--red);
+    }
+
+    .sync-status.success {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: var(--green);
     }
 
     .card {
@@ -200,9 +259,7 @@
       color: var(--muted);
     }
 
-    .walk-list {
-      list-style: none;
-    }
+    .walk-list { list-style: none; }
 
     .walk-item {
       display: flex;
@@ -214,22 +271,9 @@
     }
 
     .walk-item:last-child { border-bottom: none; }
-
     .walk-name { font-weight: 600; }
-
-    .walk-date {
-      color: var(--muted);
-      font-size: 0.82rem;
-      margin-top: 2px;
-    }
-
-    .walk-km {
-      font-weight: 800;
-      color: var(--blue);
-      font-size: 1.05rem;
-      white-space: nowrap;
-      margin-left: 12px;
-    }
+    .walk-date { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+    .walk-km { font-weight: 800; color: var(--blue); font-size: 1.05rem; white-space: nowrap; margin-left: 12px; }
   </style>
 </head>
 <body>
@@ -239,8 +283,14 @@
         <h1>🚶 1000 km eesmärk 2027</h1>
         <p>Garmin Fenix 7X automaatne jalutuskäikude jälgija</p>
       </div>
-      <div class="updated" id="lastUpdated">Laen andmeid...</div>
+      <div class="header-actions">
+        <div class="updated" id="lastUpdated">Laen andmeid...</div>
+        <button class="sync-btn" id="syncBtn" onclick="triggerSync()">🔄 Uuenda Garminist</button>
+        <button class="token-reset" onclick="resetToken()" title="Muuda GitHubi võtit">🔑</button>
+      </div>
     </header>
+
+    <div class="sync-status" id="syncStatus"></div>
 
     <!-- Peakaart -->
     <div class="card">
@@ -355,6 +405,11 @@
     const DAYS_IN_YEAR = 365;
     const BASE_DAILY_NORM = GOAL_KM / DAYS_IN_YEAR;
     const MONTH_NAMES = ["Jaan", "Veebr", "Märts", "Apr", "Mai", "Juuni", "Juuli", "Aug", "Sept", "Okt", "Nov", "Dets"];
+    const WORKFLOW_FILE = "update_garmin.yml";
+
+    let cumulativeChartInstance = null;
+    let monthlyChartInstance = null;
+    let lastKnownUpdated = null;
 
     function fmt(num, decimals = 1) {
       return Number(num || 0).toFixed(decimals).replace(".", ",");
@@ -365,6 +420,122 @@
       if (date.getFullYear() > YEAR) return DAYS_IN_YEAR;
       const start = new Date(YEAR, 0, 1);
       return Math.min(DAYS_IN_YEAR, Math.max(1, Math.floor((date - start) / 86400000) + 1));
+    }
+
+    function getRepoInfo() {
+      const hostParts = window.location.hostname.split(".");
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+      if (window.location.hostname.endsWith("github.io") && pathParts.length > 0) {
+        return { owner: hostParts[0], repo: pathParts[0] };
+      }
+      return null;
+    }
+
+    function showStatus(msg, type = "") {
+      const el = document.getElementById("syncStatus");
+      el.textContent = msg;
+      el.className = "sync-status" + (type ? ` ${type}` : "");
+      el.style.display = "block";
+    }
+
+    function resetToken() {
+      const current = localStorage.getItem("gh_sync_token") ? "(salvestatud)" : "(puudub)";
+      const token = prompt(`Sisesta uus GitHub Fine-Grained Token (hetkel ${current}). Jäta tühjaks, et kustutada:`);
+      if (token === null) return;
+      if (token.trim() === "") {
+        localStorage.removeItem("gh_sync_token");
+        showStatus("GitHubi võti kustutati sellest brauserist.", "");
+      } else {
+        localStorage.setItem("gh_sync_token", token.trim());
+        showStatus("GitHubi võti salvestatud! Vajuta nüüd „Uuenda Garminist“.", "success");
+      }
+    }
+
+    async function triggerSync() {
+      const repoInfo = getRepoInfo();
+      if (!repoInfo) {
+        showStatus("Viga: ei suutnud aadressirealt GitHubi repo nime tuvastada.", "error");
+        return;
+      }
+
+      let token = localStorage.getItem("gh_sync_token");
+      if (!token) {
+        token = prompt("Sisesta oma GitHubi võti (Fine-Grained Token, millel on Actions: Read & Write õigus). See salvestatakse ainult sinu brauserisse:");
+        if (!token || !token.trim()) return;
+        token = token.trim();
+        localStorage.setItem("gh_sync_token", token);
+      }
+
+      const btn = document.getElementById("syncBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Käivitan...";
+      showStatus("Saadan GitHubile käsu Garmini andmete uuendamiseks...");
+
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/actions/workflows/${WORKFLOW_FILE}/dispatches`,
+          {
+            method: "POST",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${token}`,
+              "X-GitHub-Api-Version": "2022-11-28",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ ref: "main" })
+          }
+        );
+
+        if (res.status === 204) {
+          btn.textContent = "⏳ Sünkroonin...";
+          showStatus("Uuendamine käivitatud! Ootan uusi andmeid Garminist (u 30–60 sek)...");
+          pollForNewData();
+        } else if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem("gh_sync_token");
+          showStatus("GitHubi võti ei sobi või puudub 'Actions: Read and write' õigus. Proovi uuesti.", "error");
+          btn.disabled = false;
+          btn.textContent = "🔄 Uuenda Garminist";
+        } else {
+          showStatus(`GitHub tagastas vea (${res.status}). Kontrolli, et workflow faili nimi oleks update_garmin.yml.`, "error");
+          btn.disabled = false;
+          btn.textContent = "🔄 Uuenda Garminist";
+        }
+      } catch (err) {
+        showStatus("Ühenduse viga GitHubiga.", "error");
+        btn.disabled = false;
+        btn.textContent = "🔄 Uuenda Garminist";
+      }
+    }
+
+    function pollForNewData() {
+      let attempts = 0;
+      const maxAttempts = 12; // 12 x 10 sek = 2 minutit
+      const btn = document.getElementById("syncBtn");
+
+      const interval = setInterval(async () => {
+        attempts++;
+        try {
+          const res = await fetch(`./data.json?t=${Date.now()}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.last_updated && data.last_updated !== lastKnownUpdated) {
+              clearInterval(interval);
+              render(data);
+              showStatus("Andmed on värskendatud! ✅", "success");
+              btn.disabled = false;
+              btn.textContent = "🔄 Uuenda Garminist";
+              return;
+            }
+          }
+        } catch (_) {}
+
+        if (attempts >= maxAttempts) {
+          clearInterval(interval);
+          showStatus("Sünkroonimine võtab tavalisest kauem. Värskenda lehte minuti pärast.", "");
+          btn.disabled = false;
+          btn.textContent = "🔄 Uuenda Garminist";
+        }
+      }, 10000);
     }
 
     async function loadData() {
@@ -379,6 +550,7 @@
     }
 
     function render(data) {
+      lastKnownUpdated = data.last_updated || null;
       const totalKm = data.total_km || 0;
       const walkCount = data.walk_count || 0;
       const activeDays = data.active_days || 0;
@@ -468,6 +640,7 @@
     }
 
     function renderCumulativeChart(monthlyKm, today) {
+      if (cumulativeChartInstance) cumulativeChartInstance.destroy();
       const currentMonth = today.getFullYear() === YEAR ? today.getMonth() : 11;
       const actualCumulative = [];
       const idealCumulative = [];
@@ -483,7 +656,7 @@
         }
       }
 
-      new Chart(document.getElementById("cumulativeChart"), {
+      cumulativeChartInstance = new Chart(document.getElementById("cumulativeChart"), {
         type: "line",
         data: {
           labels: MONTH_NAMES,
@@ -522,10 +695,11 @@
     }
 
     function renderMonthlyChart(monthlyKm) {
+      if (monthlyChartInstance) monthlyChartInstance.destroy();
       const monthlyTarget = GOAL_KM / 12;
       const barColors = monthlyKm.map(v => v >= monthlyTarget ? "#22c55e" : "#38bdf8");
 
-      new Chart(document.getElementById("monthlyChart"), {
+      monthlyChartInstance = new Chart(document.getElementById("monthlyChart"), {
         type: "bar",
         data: {
           labels: MONTH_NAMES,
