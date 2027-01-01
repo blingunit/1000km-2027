@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#05060f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -18,20 +18,23 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #151f32;
-      --border: #26344d;
+      --bg: #05060f;
+      --glass: rgba(18, 24, 46, 0.48);
+      --glass-strong: rgba(24, 32, 60, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-highlight: rgba(255, 255, 255, 0.22);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --green: #22c55e;
-      --red: #ef4444;
-      --blue: #38bdf8;
-      --amber: #f59e0b;
-      --heat-0: #1e293b;
-      --heat-1: #0e4429;
-      --heat-2: #006d32;
-      --heat-3: #26a641;
-      --heat-4: #39d353;
+      --cyan: #00f2fe;
+      --pink: #ff2a85;
+      --purple: #8b5cf6;
+      --green: #00f59b;
+      --red: #ff4d6d;
+      --heat-0: rgba(255, 255, 255, 0.06);
+      --heat-1: rgba(0, 242, 254, 0.24);
+      --heat-2: rgba(0, 242, 254, 0.50);
+      --heat-3: rgba(139, 92, 246, 0.78);
+      --heat-4: #ff2a85;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,12 +44,56 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 24px 16px 56px;
+      padding: 26px 16px 64px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Kumavad neoon-taustakerad */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.42;
+    }
+
+    .orb-1 {
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, var(--cyan), transparent 70%);
+      top: -120px;
+      left: -100px;
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, var(--pink), transparent 70%);
+      top: 26%;
+      right: -160px;
+    }
+
+    .orb-3 {
+      width: 460px;
+      height: 460px;
+      background: radial-gradient(circle, var(--purple), transparent 70%);
+      bottom: -140px;
+      left: 20%;
     }
 
     .container {
       max-width: 960px;
       margin: 0 auto;
+      position: relative;
     }
 
     header {
@@ -54,14 +101,17 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 24px;
     }
 
     .title-group h1 {
-      font-size: 1.85rem;
+      font-size: 1.95rem;
       font-weight: 800;
       letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 60%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .title-group p {
@@ -77,74 +127,107 @@
     }
 
     .updated {
-      font-size: 0.85rem;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      padding: 8px 14px;
       border-radius: 999px;
     }
 
     .sync-btn {
-      background: var(--blue);
-      color: #0b1120;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: #05060f;
       border: none;
-      padding: 8px 14px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: opacity 0.2s, transform 0.1s;
+      box-shadow: 0 0 22px rgba(0, 242, 254, 0.35);
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
     }
 
-    .sync-btn:hover { opacity: 0.9; }
+    .sync-btn:hover {
+      box-shadow: 0 0 30px rgba(0, 242, 254, 0.55);
+      transform: translateY(-1px);
+    }
     .sync-btn:active { transform: scale(0.97); }
-    .sync-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .sync-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
     .token-reset {
-      background: transparent;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 7px 10px;
+      border: 1px solid var(--glass-border);
+      padding: 8px 11px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
     }
 
-    .token-reset:hover { color: var(--text); border-color: var(--muted); }
+    .token-reset:hover { color: var(--text); border-color: var(--cyan); }
 
     .sync-status {
       display: none;
-      margin-bottom: 16px;
-      padding: 12px 16px;
-      border-radius: 12px;
+      margin-bottom: 18px;
+      padding: 13px 18px;
+      border-radius: 16px;
       font-size: 0.9rem;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--blue);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(0, 242, 254, 0.12);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      color: var(--cyan);
+      box-shadow: 0 0 24px rgba(0, 242, 254, 0.15);
     }
 
     .sync-status.error {
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(255, 77, 109, 0.14);
+      border-color: rgba(255, 77, 109, 0.45);
       color: var(--red);
+      box-shadow: 0 0 24px rgba(255, 77, 109, 0.15);
     }
 
     .sync-status.success {
-      background: rgba(34, 197, 94, 0.12);
-      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(0, 245, 155, 0.14);
+      border-color: rgba(0, 245, 155, 0.45);
       color: var(--green);
+      box-shadow: 0 0 24px rgba(0, 245, 155, 0.15);
+    }
+
+    /* Klaaskaardid */
+    .card, .stat-card {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: border-color 0.25s, transform 0.2s;
     }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
+      border-radius: 22px;
+      padding: 24px;
       margin-bottom: 18px;
+    }
+
+    .stat-card {
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .stat-card:hover {
+      border-color: rgba(0, 242, 254, 0.32);
     }
 
     .hero-top {
@@ -153,56 +236,72 @@
       align-items: flex-end;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .big-number {
-      font-size: 3rem;
+      font-size: 3.3rem;
       font-weight: 800;
       line-height: 1;
       letter-spacing: -0.03em;
+      text-shadow: 0 0 28px rgba(0, 242, 254, 0.32);
     }
 
     .big-number span {
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       font-weight: 500;
       color: var(--muted);
+      text-shadow: none;
     }
 
     .badge {
-      padding: 8px 14px;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
+      backdrop-filter: blur(12px);
     }
 
-    .badge.ahead { background: rgba(34, 197, 94, 0.15); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.3); }
-    .badge.behind { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge.ahead {
+      background: rgba(0, 245, 155, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(0, 245, 155, 0.45);
+      box-shadow: 0 0 20px rgba(0, 245, 155, 0.2);
+    }
+
+    .badge.behind {
+      background: rgba(255, 77, 109, 0.14);
+      color: var(--red);
+      border: 1px solid rgba(255, 77, 109, 0.45);
+      box-shadow: 0 0 20px rgba(255, 77, 109, 0.2);
+    }
 
     .progress-wrap {
       position: relative;
-      height: 20px;
-      background: #090e1a;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.06);
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 10px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .progress-wrap.thin {
-      height: 12px;
-      margin: 8px 0 6px;
+      height: 11px;
+      margin: 10px 0 8px;
     }
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--blue), var(--green));
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
       border-radius: 999px;
+      box-shadow: 0 0 18px rgba(0, 242, 254, 0.55);
       transition: width 0.6s ease;
     }
 
     .progress-fill.done {
-      background: var(--green);
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      box-shadow: 0 0 18px rgba(0, 245, 155, 0.55);
     }
 
     .expected-marker {
@@ -210,8 +309,8 @@
       top: 0;
       bottom: 0;
       width: 3px;
-      background: #fff;
-      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+      background: #ffffff;
+      box-shadow: 0 0 10px #ffffff;
     }
 
     .progress-meta {
@@ -237,24 +336,18 @@
       margin-bottom: 18px;
     }
 
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-
     .stat-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.07em;
       margin-bottom: 6px;
     }
 
     .stat-value {
-      font-size: 1.55rem;
+      font-size: 1.6rem;
       font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
     .stat-sub {
@@ -271,51 +364,55 @@
     }
 
     .mini-bar-title {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       font-weight: 600;
     }
 
     .mini-bar-val {
       font-size: 1.1rem;
       font-weight: 800;
+      color: var(--cyan);
     }
 
     /* Virtuaalne teekond */
     .journey-next {
-      font-size: 0.9rem;
-      color: var(--blue);
+      font-size: 0.92rem;
+      color: var(--cyan);
       font-weight: 600;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .milestones {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 16px;
     }
 
     .milestone {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 11px 13px;
       display: flex;
       flex-direction: column;
       gap: 2px;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .milestone.reached {
-      border-color: rgba(34, 197, 94, 0.5);
-      background: rgba(34, 197, 94, 0.08);
+      border-color: rgba(0, 245, 155, 0.45);
+      background: rgba(0, 245, 155, 0.08);
+      box-shadow: 0 0 16px rgba(0, 245, 155, 0.12);
     }
 
     .milestone.next {
-      border-color: rgba(56, 189, 248, 0.6);
+      border-color: rgba(0, 242, 254, 0.6);
+      background: rgba(0, 242, 254, 0.08);
+      box-shadow: 0 0 16px rgba(0, 242, 254, 0.16);
     }
 
     .milestone-city {
@@ -363,17 +460,20 @@
     .heat-cell {
       width: 13px;
       height: 13px;
-      border-radius: 3px;
+      border-radius: 4px;
       background: var(--heat-0);
       cursor: pointer;
+      transition: transform 0.12s;
     }
 
+    .heat-cell:hover { transform: scale(1.25); }
     .heat-cell.empty { background: transparent; cursor: default; }
+    .heat-cell.empty:hover { transform: none; }
     .heat-cell.l1 { background: var(--heat-1); }
-    .heat-cell.l2 { background: var(--heat-2); }
-    .heat-cell.l3 { background: var(--heat-3); }
-    .heat-cell.l4 { background: var(--heat-4); }
-    .heat-cell.today { outline: 2px solid var(--blue); outline-offset: -1px; }
+    .heat-cell.l2 { background: var(--heat-2); box-shadow: 0 0 6px rgba(0, 242, 254, 0.35); }
+    .heat-cell.l3 { background: var(--heat-3); box-shadow: 0 0 8px rgba(139, 92, 246, 0.45); }
+    .heat-cell.l4 { background: var(--heat-4); box-shadow: 0 0 10px rgba(255, 42, 133, 0.65); }
+    .heat-cell.today { outline: 2px solid #ffffff; outline-offset: -1px; }
 
     .heatmap-footer {
       display: flex;
@@ -389,12 +489,11 @@
     .heatmap-legend {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
 
-    .heatmap-legend .heat-cell {
-      cursor: default;
-    }
+    .heatmap-legend .heat-cell { cursor: default; }
+    .heatmap-legend .heat-cell:hover { transform: none; }
 
     .charts-grid {
       display: grid;
@@ -432,18 +531,31 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 0.95rem;
     }
 
     .walk-item:last-child { border-bottom: none; }
     .walk-name { font-weight: 600; }
     .walk-date { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
-    .walk-km { font-weight: 800; color: var(--blue); font-size: 1.05rem; white-space: nowrap; margin-left: 12px; }
+    .walk-km {
+      font-weight: 800;
+      color: var(--cyan);
+      font-size: 1.08rem;
+      white-space: nowrap;
+      margin-left: 12px;
+      text-shadow: 0 0 14px rgba(0, 242, 254, 0.35);
+    }
   </style>
 </head>
 <body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
   <div class="container">
     <header>
       <div class="title-group">
@@ -578,7 +690,7 @@
     <!-- Aktiivsuskalender (Heatmap) -->
     <div class="card">
       <div class="section-title">
-        <span>🟩 2027. aasta aktiivsuskalender</span>
+        <span>✨ 2027. aasta aktiivsuskalender</span>
         <span class="section-sub" id="heatmapInfo">Vajuta ruudukesele, et näha päeva infot</span>
       </div>
       <div class="heatmap-scroll">
@@ -917,8 +1029,7 @@
     }
 
     function renderWeekAndMonthBars(dailyMap, monthlyKm, today) {
-      // Selle nädala (E-P) summa
-      const dayIdx = (today.getDay() + 6) % 7; // 0 = E, 6 = P
+      const dayIdx = (today.getDay() + 6) % 7;
       const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - dayIdx);
       let weekKm = 0;
       for (let i = 0; i < 7; i++) {
@@ -934,7 +1045,6 @@
       document.getElementById("weekPctText").textContent = `${Math.round((weekKm / WEEKLY_NORM) * 100)}% täidetud`;
       document.getElementById("weekRemainText").textContent = weekRem > 0 ? `${fmt(weekRem, 1)} km minna` : "Nädala norm täis! ✅";
 
-      // Selle kuu summa
       const currentMonth = today.getFullYear() === YEAR ? today.getMonth() : 0;
       const monthKm = monthlyKm[currentMonth] || 0;
       const monthPct = Math.min(100, (monthKm / MONTHLY_NORM) * 100);
@@ -949,7 +1059,6 @@
     }
 
     function calculateStreaks(dailyMap, today) {
-      // Praegune seeria (kui täna pole veel kõndinud, kontrolli eilset)
       let current = 0;
       let check = new Date(today.getFullYear(), today.getMonth(), today.getDate());
       if (!(dailyMap[formatLocalDate(check)] > 0)) {
@@ -960,7 +1069,6 @@
         check.setDate(check.getDate() - 1);
       }
 
-      // Aasta pikim seeria
       let longest = 0;
       let run = 0;
       for (let i = 0; i < DAYS_IN_YEAR; i++) {
@@ -1010,7 +1118,6 @@
       const todayStr = formatLocalDate(today);
       grid.innerHTML = "";
 
-      // Tühjad ruudud enne 1. jaanuari, et nädalapäevad (E-P) jookseksid õigesti
       const jan1 = new Date(YEAR, 0, 1);
       const startOffset = (jan1.getDay() + 6) % 7;
       for (let i = 0; i < startOffset; i++) {
@@ -1065,17 +1172,19 @@
             {
               label: "Sinu tulemus (km)",
               data: actualCumulative,
-              borderColor: "#38bdf8",
-              backgroundColor: "rgba(56, 189, 248, 0.15)",
+              borderColor: "#00f2fe",
+              backgroundColor: "rgba(0, 242, 254, 0.16)",
               fill: true,
-              tension: 0.3,
+              tension: 0.35,
               borderWidth: 3,
-              pointRadius: 4
+              pointRadius: 4,
+              pointBackgroundColor: "#00f2fe",
+              pointBorderColor: "#05060f"
             },
             {
               label: "Ideaalne graafik (km)",
               data: idealCumulative,
-              borderColor: "#64748b",
+              borderColor: "rgba(255, 42, 133, 0.65)",
               borderDash: [6, 6],
               borderWidth: 2,
               pointRadius: 0,
@@ -1086,10 +1195,10 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: "#94a3b8" } } },
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
           scales: {
-            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" } },
-            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" }, beginAtZero: true }
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.06)" } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.06)" }, beginAtZero: true }
           }
         }
       });
@@ -1098,7 +1207,7 @@
     function renderMonthlyChart(monthlyKm) {
       if (monthlyChartInstance) monthlyChartInstance.destroy();
       const monthlyTarget = GOAL_KM / 12;
-      const barColors = monthlyKm.map(v => v >= monthlyTarget ? "#22c55e" : "#38bdf8");
+      const barColors = monthlyKm.map(v => v >= monthlyTarget ? "#00f59b" : "rgba(0, 242, 254, 0.78)");
 
       monthlyChartInstance = new Chart(document.getElementById("monthlyChart"), {
         type: "bar",
@@ -1109,7 +1218,7 @@
               label: "Kõnnitud (km)",
               data: monthlyKm,
               backgroundColor: barColors,
-              borderRadius: 6
+              borderRadius: 8
             }
           ]
         },
@@ -1119,7 +1228,7 @@
           plugins: { legend: { display: false } },
           scales: {
             x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
-            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" }, beginAtZero: true }
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.06)" }, beginAtZero: true }
           }
         }
       });
