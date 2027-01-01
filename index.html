@@ -4,16 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>1000 km eesmärk 2027</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
+      --bg: #0b1120;
+      --card: #151f32;
+      --card-hover: #1b2840;
+      --border: #26344d;
       --text: #f8fafc;
       --muted: #94a3b8;
       --green: #22c55e;
       --red: #ef4444;
       --blue: #38bdf8;
+      --purple: #a78bfa;
       --amber: #f59e0b;
     }
 
@@ -24,40 +27,49 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 20px 16px 48px;
+      padding: 24px 16px 56px;
     }
 
     .container {
-      max-width: 760px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
     header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px;
       margin-bottom: 24px;
     }
 
-    h1 {
-      font-size: 1.75rem;
+    .title-group h1 {
+      font-size: 1.85rem;
       font-weight: 800;
       letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      font-size: 0.9rem;
+      color: var(--muted);
     }
 
     .updated {
       font-size: 0.85rem;
       color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
     }
 
     .hero-top {
@@ -66,38 +78,40 @@
       align-items: flex-end;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .big-number {
-      font-size: 2.75rem;
+      font-size: 3rem;
       font-weight: 800;
       line-height: 1;
+      letter-spacing: -0.03em;
     }
 
     .big-number span {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 500;
       color: var(--muted);
     }
 
     .badge {
-      padding: 6px 12px;
+      padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
     }
 
-    .badge.ahead { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-    .badge.behind { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+    .badge.ahead { background: rgba(34, 197, 94, 0.15); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.3); }
+    .badge.behind { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
 
     .progress-wrap {
       position: relative;
-      height: 18px;
-      background: #0f172a;
+      height: 20px;
+      background: #090e1a;
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 10px;
+      border: 1px solid var(--border);
     }
 
     .progress-fill {
@@ -113,53 +127,77 @@
       bottom: 0;
       width: 3px;
       background: #fff;
-      box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
     }
 
     .progress-meta {
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
       font-size: 0.85rem;
       color: var(--muted);
     }
 
-    .grid {
+    .grid-4 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
 
     .stat-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 18px;
     }
 
     .stat-label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       margin-bottom: 6px;
     }
 
     .stat-value {
-      font-size: 1.45rem;
-      font-weight: 700;
+      font-size: 1.55rem;
+      font-weight: 800;
     }
 
     .stat-sub {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--muted);
       margin-top: 4px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 260px;
+      width: 100%;
     }
 
     .section-title {
       font-size: 1.05rem;
       font-weight: 700;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-sub {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--muted);
     }
 
     .walk-list {
@@ -170,38 +208,41 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 0;
+      padding: 12px 0;
       border-bottom: 1px solid var(--border);
       font-size: 0.95rem;
     }
 
     .walk-item:last-child { border-bottom: none; }
 
+    .walk-name { font-weight: 600; }
+
     .walk-date {
       color: var(--muted);
       font-size: 0.82rem;
+      margin-top: 2px;
     }
 
     .walk-km {
-      font-weight: 700;
+      font-weight: 800;
       color: var(--blue);
+      font-size: 1.05rem;
       white-space: nowrap;
       margin-left: 12px;
-    }
-
-    .error {
-      color: var(--amber);
-      font-size: 0.95rem;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>🚶 1000 km eesmärk 2027</h1>
+      <div class="title-group">
+        <h1>🚶 1000 km eesmärk 2027</h1>
+        <p>Garmin Fenix 7X automaatne jalutuskäikude jälgija</p>
+      </div>
       <div class="updated" id="lastUpdated">Laen andmeid...</div>
     </header>
 
+    <!-- Peakaart -->
     <div class="card">
       <div class="hero-top">
         <div class="big-number" id="totalKm">0,0 <span>/ 1000 km</span></div>
@@ -219,7 +260,8 @@
       </div>
     </div>
 
-    <div class="grid">
+    <!-- Põhinäitajad -->
+    <div class="grid-4">
       <div class="stat-card">
         <div class="stat-label">Veel minna</div>
         <div class="stat-value" id="remainingKm">-</div>
@@ -233,9 +275,9 @@
       </div>
 
       <div class="stat-card">
-        <div class="stat-label">Sinu keskmine</div>
+        <div class="stat-label">Sinu päevakeskmine</div>
         <div class="stat-value" id="avgPerDay">-</div>
-        <div class="stat-sub" id="walkCount">-</div>
+        <div class="stat-sub" id="weeklyPace">-</div>
       </div>
 
       <div class="stat-card">
@@ -245,8 +287,62 @@
       </div>
     </div>
 
+    <!-- Lisastatistika -->
+    <div class="grid-4">
+      <div class="stat-card">
+        <div class="stat-label">Pikim jalutuskäik</div>
+        <div class="stat-value" id="longestWalk">-</div>
+        <div class="stat-sub">2027. aasta rekord</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Koguaeg</div>
+        <div class="stat-value" id="totalHours">-</div>
+        <div class="stat-sub" id="walkCount">-</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Keskmine jalutuskäik</div>
+        <div class="stat-value" id="avgWalkKm">-</div>
+        <div class="stat-sub">Ühe korra kohta</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Aktiivseid päevi</div>
+        <div class="stat-value" id="activeDays">-</div>
+        <div class="stat-sub" id="activePercent">-</div>
+      </div>
+    </div>
+
+    <!-- Graafikud -->
+    <div class="charts-grid">
+      <div class="card" style="margin-bottom: 0;">
+        <div class="section-title">
+          <span>Teekond 1000 km-ni</span>
+          <span class="section-sub">Tegelik vs ideaalne tempo</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="cumulativeChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 0;">
+        <div class="section-title">
+          <span>Kuude lõikes</span>
+          <span class="section-sub">Kuunorm: 83,3 km</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Viimased jalutuskäigud -->
     <div class="card">
-      <div class="section-title">Viimased jalutuskäigud</div>
+      <div class="section-title">
+        <span>Viimased jalutuskäigud</span>
+        <span class="section-sub">Viimased 15 korda</span>
+      </div>
       <ul class="walk-list" id="walkList">
         <li class="walk-item" style="color: var(--muted);">Andmeid laetakse...</li>
       </ul>
@@ -258,35 +354,34 @@
     const YEAR = 2027;
     const DAYS_IN_YEAR = 365;
     const BASE_DAILY_NORM = GOAL_KM / DAYS_IN_YEAR;
+    const MONTH_NAMES = ["Jaan", "Veebr", "Märts", "Apr", "Mai", "Juuni", "Juuli", "Aug", "Sept", "Okt", "Nov", "Dets"];
 
     function fmt(num, decimals = 1) {
-      return num.toFixed(decimals).replace(".", ",");
+      return Number(num || 0).toFixed(decimals).replace(".", ",");
     }
 
     function getDayOfYear(date) {
       if (date.getFullYear() < YEAR) return 1;
       if (date.getFullYear() > YEAR) return DAYS_IN_YEAR;
       const start = new Date(YEAR, 0, 1);
-      const diff = date - start;
-      return Math.min(DAYS_IN_YEAR, Math.max(1, Math.floor(diff / 86400000) + 1));
+      return Math.min(DAYS_IN_YEAR, Math.max(1, Math.floor((date - start) / 86400000) + 1));
     }
 
     async function loadData() {
       try {
         const res = await fetch(`./data.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error("data.json faili ei leitud veel");
+        if (!res.ok) throw new Error("data.json puudub");
         const data = await res.json();
         render(data);
       } catch (err) {
-        document.getElementById("lastUpdated").innerHTML =
-          `<span class="error">Ootan esimest Garmini sünkroonimist...</span>`;
-        document.getElementById("walkList").innerHTML =
-          `<li class="walk-item" style="color: var(--muted);">Käivita GitHub Actions töö, et andmed alla laadida.</li>`;
+        document.getElementById("lastUpdated").textContent = "Ootan Garmini sünkroonimist...";
       }
     }
 
     function render(data) {
       const totalKm = data.total_km || 0;
+      const walkCount = data.walk_count || 0;
+      const activeDays = data.active_days || 0;
       const today = new Date();
       const dayOfYear = getDayOfYear(today);
       const expectedKm = dayOfYear * BASE_DAILY_NORM;
@@ -296,10 +391,9 @@
       const newDailyNorm = remainingDays > 0 ? remainingKm / remainingDays : remainingKm;
       const avgPerDay = totalKm / dayOfYear;
 
-      // Põhinumber
+      // Peakaart
       document.getElementById("totalKm").innerHTML = `${fmt(totalKm, 1)} <span>/ ${GOAL_KM} km</span>`;
 
-      // Graafikust ees / maas
       const badge = document.getElementById("statusBadge");
       if (diffKm >= 0) {
         badge.className = "badge ahead";
@@ -309,7 +403,6 @@
         badge.textContent = `${fmt(Math.abs(diffKm), 1)} km maas (tee järgi)`;
       }
 
-      // Progressiriba
       const pct = Math.min(100, (totalKm / GOAL_KM) * 100);
       const expectedPct = Math.min(100, (expectedKm / GOAL_KM) * 100);
       document.getElementById("progressFill").style.width = `${pct}%`;
@@ -317,15 +410,13 @@
       document.getElementById("percentDone").textContent = `${fmt(pct, 1)}% tehtud`;
       document.getElementById("expectedText").textContent = `Tänane norm (${dayOfYear}. päev): ${fmt(expectedKm, 1)} km`;
 
-      // Kaardid
+      // Põhinäitajad
       document.getElementById("remainingKm").textContent = `${fmt(remainingKm, 1)} km`;
       document.getElementById("remainingDays").textContent = `${remainingDays} päeva aasta lõpuni`;
-
       document.getElementById("newDailyNorm").textContent = `${fmt(newDailyNorm, 2)} km/p`;
       document.getElementById("avgPerDay").textContent = `${fmt(avgPerDay, 2)} km/p`;
-      document.getElementById("walkCount").textContent = `${data.walk_count || 0} jalutuskäiku`;
+      document.getElementById("weeklyPace").textContent = `~${fmt(avgPerDay * 7, 1)} km nädalas`;
 
-      // Prognoositud lõpp
       if (totalKm >= GOAL_KM) {
         document.getElementById("projectedDate").textContent = "Tehtud! 🎉";
       } else if (avgPerDay > 0) {
@@ -339,12 +430,24 @@
         document.getElementById("projectedDate").textContent = "-";
       }
 
+      // Lisastatistika
+      document.getElementById("longestWalk").textContent = `${fmt(data.longest_walk_km || 0, 2)} km`;
+      document.getElementById("totalHours").textContent = `${fmt(data.total_hours || 0, 1)} h`;
+      document.getElementById("walkCount").textContent = `${walkCount} jalutuskäiku kokku`;
+      document.getElementById("avgWalkKm").textContent = walkCount > 0 ? `${fmt(totalKm / walkCount, 2)} km` : "-";
+      document.getElementById("activeDays").textContent = `${activeDays} / ${dayOfYear}`;
+      document.getElementById("activePercent").textContent = `${Math.round((activeDays / dayOfYear) * 100)}% päevadest`;
+
       // Viimati uuendatud
       if (data.last_updated) {
         const d = new Date(data.last_updated);
         document.getElementById("lastUpdated").textContent =
           `Uuendatud: ${d.toLocaleString("et-EE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
       }
+
+      // Graafikud
+      renderCumulativeChart(data.monthly_km || new Array(12).fill(0), today);
+      renderMonthlyChart(data.monthly_km || new Array(12).fill(0));
 
       // Viimased jalutuskäigud
       const list = document.getElementById("walkList");
@@ -355,7 +458,7 @@
         list.innerHTML = walks.map(w => `
           <li class="walk-item">
             <div>
-              <div>${w.name}</div>
+              <div class="walk-name">${w.name}</div>
               <div class="walk-date">${w.date} · ${w.duration_min} min</div>
             </div>
             <div class="walk-km">${fmt(w.distance_km, 2)} km</div>
@@ -364,8 +467,90 @@
       }
     }
 
+    function renderCumulativeChart(monthlyKm, today) {
+      const currentMonth = today.getFullYear() === YEAR ? today.getMonth() : 11;
+      const actualCumulative = [];
+      const idealCumulative = [];
+      let sum = 0;
+
+      for (let i = 0; i < 12; i++) {
+        idealCumulative.push(Math.round(((i + 1) / 12) * GOAL_KM));
+        if (i <= currentMonth) {
+          sum += monthlyKm[i] || 0;
+          actualCumulative.push(Number(sum.toFixed(1)));
+        } else {
+          actualCumulative.push(null);
+        }
+      }
+
+      new Chart(document.getElementById("cumulativeChart"), {
+        type: "line",
+        data: {
+          labels: MONTH_NAMES,
+          datasets: [
+            {
+              label: "Sinu tulemus (km)",
+              data: actualCumulative,
+              borderColor: "#38bdf8",
+              backgroundColor: "rgba(56, 189, 248, 0.15)",
+              fill: true,
+              tension: 0.3,
+              borderWidth: 3,
+              pointRadius: 4
+            },
+            {
+              label: "Ideaalne graafik (km)",
+              data: idealCumulative,
+              borderColor: "#64748b",
+              borderDash: [6, 6],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#94a3b8" } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    function renderMonthlyChart(monthlyKm) {
+      const monthlyTarget = GOAL_KM / 12;
+      const barColors = monthlyKm.map(v => v >= monthlyTarget ? "#22c55e" : "#38bdf8");
+
+      new Chart(document.getElementById("monthlyChart"), {
+        type: "bar",
+        data: {
+          labels: MONTH_NAMES,
+          datasets: [
+            {
+              label: "Kõnnitud (km)",
+              data: monthlyKm,
+              backgroundColor: barColors,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
     loadData();
   </script>
 </body>
 </html>
-
