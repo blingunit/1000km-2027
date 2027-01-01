@@ -2,8 +2,19 @@
 <html lang="et">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>1000 km eesmärk 2027</title>
+
+  <!-- PWA / äpi seaded telefonile -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="1000 km" />
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -16,6 +27,11 @@
       --red: #ef4444;
       --blue: #38bdf8;
       --amber: #f59e0b;
+      --heat-0: #1e293b;
+      --heat-1: #0e4429;
+      --heat-2: #006d32;
+      --heat-3: #26a641;
+      --heat-4: #39d353;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -173,11 +189,20 @@
       border: 1px solid var(--border);
     }
 
+    .progress-wrap.thin {
+      height: 12px;
+      margin: 8px 0 6px;
+    }
+
     .progress-fill {
       height: 100%;
       background: linear-gradient(90deg, var(--blue), var(--green));
       border-radius: 999px;
       transition: width 0.6s ease;
+    }
+
+    .progress-fill.done {
+      background: var(--green);
     }
 
     .expected-marker {
@@ -196,6 +221,13 @@
       gap: 8px;
       font-size: 0.85rem;
       color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
 
     .grid-4 {
@@ -231,6 +263,139 @@
       margin-top: 4px;
     }
 
+    .mini-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .mini-bar-title {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .mini-bar-val {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    /* Virtuaalne teekond */
+    .journey-next {
+      font-size: 0.9rem;
+      color: var(--blue);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .milestones {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .milestone {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.2s;
+    }
+
+    .milestone.reached {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .milestone.next {
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+
+    .milestone-city {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .milestone-km {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Heatmap */
+    .heatmap-scroll {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .heatmap-wrap {
+      display: inline-flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .heatmap-days {
+      display: grid;
+      grid-template-rows: repeat(7, 13px);
+      gap: 3px;
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 13px;
+      padding-top: 2px;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-rows: repeat(7, 13px);
+      grid-auto-flow: column;
+      gap: 3px;
+    }
+
+    .heat-cell {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      background: var(--heat-0);
+      cursor: pointer;
+    }
+
+    .heat-cell.empty { background: transparent; cursor: default; }
+    .heat-cell.l1 { background: var(--heat-1); }
+    .heat-cell.l2 { background: var(--heat-2); }
+    .heat-cell.l3 { background: var(--heat-3); }
+    .heat-cell.l4 { background: var(--heat-4); }
+    .heat-cell.today { outline: 2px solid var(--blue); outline-offset: -1px; }
+
+    .heatmap-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .heatmap-legend .heat-cell {
+      cursor: default;
+    }
+
     .charts-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -251,6 +416,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .section-sub {
@@ -310,6 +477,37 @@
       </div>
     </div>
 
+    <!-- Jooksva nädala ja kuu normid -->
+    <div class="grid-2">
+      <div class="stat-card">
+        <div class="mini-bar-header">
+          <span class="mini-bar-title">Selle nädala norm</span>
+          <span class="mini-bar-val" id="weekKmText">0,0 / 19,2 km</span>
+        </div>
+        <div class="progress-wrap thin">
+          <div class="progress-fill" id="weekFill" style="width: 0%;"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="weekPctText">0% täidetud</span>
+          <span id="weekRemainText">19,2 km minna</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="mini-bar-header">
+          <span class="mini-bar-title" id="monthTitle">Selle kuu norm</span>
+          <span class="mini-bar-val" id="monthKmText">0,0 / 83,3 km</span>
+        </div>
+        <div class="progress-wrap thin">
+          <div class="progress-fill" id="monthFill" style="width: 0%;"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="monthPctText">0% täidetud</span>
+          <span id="monthRemainText">83,3 km minna</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Põhinäitajad -->
     <div class="grid-4">
       <div class="stat-card">
@@ -325,15 +523,15 @@
       </div>
 
       <div class="stat-card">
-        <div class="stat-label">Sinu päevakeskmine</div>
-        <div class="stat-value" id="avgPerDay">-</div>
-        <div class="stat-sub" id="weeklyPace">-</div>
+        <div class="stat-label">🔥 Seeria (Streak)</div>
+        <div class="stat-value" id="currentStreak">-</div>
+        <div class="stat-sub" id="longestStreak">Aasta rekord: 0 päeva</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-label">Prognoositud lõpp</div>
         <div class="stat-value" id="projectedDate">-</div>
-        <div class="stat-sub">Praeguse tempoga</div>
+        <div class="stat-sub" id="avgPerDaySub">Praeguse tempoga</div>
       </div>
     </div>
 
@@ -361,6 +559,47 @@
         <div class="stat-label">Aktiivseid päevi</div>
         <div class="stat-value" id="activeDays">-</div>
         <div class="stat-sub" id="activePercent">-</div>
+      </div>
+    </div>
+
+    <!-- Virtuaalne teekond -->
+    <div class="card">
+      <div class="section-title">
+        <span>🗺️ Virtuaalne teekond (Saku → Varssavi)</span>
+        <span class="section-sub">1000 km verstapostid</span>
+      </div>
+      <div class="journey-next" id="journeyNext">Laen teekonda...</div>
+      <div class="progress-wrap thin">
+        <div class="progress-fill" id="journeyFill" style="width: 0%;"></div>
+      </div>
+      <div class="milestones" id="milestonesList"></div>
+    </div>
+
+    <!-- Aktiivsuskalender (Heatmap) -->
+    <div class="card">
+      <div class="section-title">
+        <span>🟩 2027. aasta aktiivsuskalender</span>
+        <span class="section-sub" id="heatmapInfo">Vajuta ruudukesele, et näha päeva infot</span>
+      </div>
+      <div class="heatmap-scroll">
+        <div class="heatmap-wrap">
+          <div class="heatmap-days">
+            <span>E</span><span></span><span>K</span><span></span><span>R</span><span></span><span>P</span>
+          </div>
+          <div class="heatmap-grid" id="heatmapGrid"></div>
+        </div>
+      </div>
+      <div class="heatmap-footer">
+        <span>365 päeva (Jaan – Dets 2027)</span>
+        <div class="heatmap-legend">
+          <span>0 km</span>
+          <span class="heat-cell"></span>
+          <span class="heat-cell l1"></span>
+          <span class="heat-cell l2"></span>
+          <span class="heat-cell l3"></span>
+          <span class="heat-cell l4"></span>
+          <span>8+ km</span>
+        </div>
       </div>
     </div>
 
@@ -404,8 +643,20 @@
     const YEAR = 2027;
     const DAYS_IN_YEAR = 365;
     const BASE_DAILY_NORM = GOAL_KM / DAYS_IN_YEAR;
+    const WEEKLY_NORM = 19.2;
+    const MONTHLY_NORM = 83.3;
     const MONTH_NAMES = ["Jaan", "Veebr", "Märts", "Apr", "Mai", "Juuni", "Juuli", "Aug", "Sept", "Okt", "Nov", "Dets"];
+    const FULL_MONTH_NAMES = ["Jaanuari", "Veebruari", "Märtsi", "Aprilli", "Mai", "Juuni", "Juuli", "Augusti", "Septembri", "Oktoobri", "Novembri", "Detsembri"];
     const WORKFLOW_FILE = "update_garmin.yml";
+
+    const MILESTONES = [
+      { city: "Saku", km: 0 },
+      { city: "Haapsalu", km: 100 },
+      { city: "Tartu", km: 185 },
+      { city: "Riia", km: 310 },
+      { city: "Vilnius", km: 600 },
+      { city: "Varssavi", km: 1000 }
+    ];
 
     let cumulativeChartInstance = null;
     let monthlyChartInstance = null;
@@ -413,6 +664,13 @@
 
     function fmt(num, decimals = 1) {
       return Number(num || 0).toFixed(decimals).replace(".", ",");
+    }
+
+    function formatLocalDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     }
 
     function getDayOfYear(date) {
@@ -440,7 +698,7 @@
 
     function resetToken() {
       const current = localStorage.getItem("gh_sync_token") ? "(salvestatud)" : "(puudub)";
-      const token = prompt(`Sisesta uus GitHub Fine-Grained Token (hetkel ${current}). Jäta tühjaks, et kustutada:`);
+      const token = prompt(`Sisesta uus GitHubi võti (hetkel ${current}). Jäta tühjaks, et kustutada:`);
       if (token === null) return;
       if (token.trim() === "") {
         localStorage.removeItem("gh_sync_token");
@@ -460,7 +718,7 @@
 
       let token = localStorage.getItem("gh_sync_token");
       if (!token) {
-        token = prompt("Sisesta oma GitHubi võti (Fine-Grained Token, millel on Actions: Read & Write õigus). See salvestatakse ainult sinu brauserisse:");
+        token = prompt("Sisesta oma GitHubi võti (Token). See salvestatakse ainult sinu brauserisse:");
         if (!token || !token.trim()) return;
         token = token.trim();
         localStorage.setItem("gh_sync_token", token);
@@ -492,11 +750,11 @@
           pollForNewData();
         } else if (res.status === 401 || res.status === 403) {
           localStorage.removeItem("gh_sync_token");
-          showStatus("GitHubi võti ei sobi või puudub 'Actions: Read and write' õigus. Proovi uuesti.", "error");
+          showStatus("GitHubi võti ei sobi või õigused puuduvad. Proovi uuesti.", "error");
           btn.disabled = false;
           btn.textContent = "🔄 Uuenda Garminist";
         } else {
-          showStatus(`GitHub tagastas vea (${res.status}). Kontrolli, et workflow faili nimi oleks update_garmin.yml.`, "error");
+          showStatus(`GitHub tagastas vea (${res.status}).`, "error");
           btn.disabled = false;
           btn.textContent = "🔄 Uuenda Garminist";
         }
@@ -509,7 +767,7 @@
 
     function pollForNewData() {
       let attempts = 0;
-      const maxAttempts = 12; // 12 x 10 sek = 2 minutit
+      const maxAttempts = 12;
       const btn = document.getElementById("syncBtn");
 
       const interval = setInterval(async () => {
@@ -554,6 +812,12 @@
       const totalKm = data.total_km || 0;
       const walkCount = data.walk_count || 0;
       const activeDays = data.active_days || 0;
+      const monthlyKm = data.monthly_km || new Array(12).fill(0);
+      const dailySeries = data.daily_series || [];
+
+      const dailyMap = {};
+      dailySeries.forEach(item => { dailyMap[item.date] = item.km || 0; });
+
       const today = new Date();
       const dayOfYear = getDayOfYear(today);
       const expectedKm = dayOfYear * BASE_DAILY_NORM;
@@ -582,12 +846,19 @@
       document.getElementById("percentDone").textContent = `${fmt(pct, 1)}% tehtud`;
       document.getElementById("expectedText").textContent = `Tänane norm (${dayOfYear}. päev): ${fmt(expectedKm, 1)} km`;
 
+      // Nädala ja kuu ribad
+      renderWeekAndMonthBars(dailyMap, monthlyKm, today);
+
+      // Seeriad (Streak)
+      const streaks = calculateStreaks(dailyMap, today);
+      document.getElementById("currentStreak").textContent = `${streaks.current} ${streaks.current === 1 ? "päev" : "päeva"}`;
+      document.getElementById("longestStreak").textContent = `Aasta rekord: ${streaks.longest} ${streaks.longest === 1 ? "päev" : "päeva"}`;
+
       // Põhinäitajad
       document.getElementById("remainingKm").textContent = `${fmt(remainingKm, 1)} km`;
       document.getElementById("remainingDays").textContent = `${remainingDays} päeva aasta lõpuni`;
       document.getElementById("newDailyNorm").textContent = `${fmt(newDailyNorm, 2)} km/p`;
-      document.getElementById("avgPerDay").textContent = `${fmt(avgPerDay, 2)} km/p`;
-      document.getElementById("weeklyPace").textContent = `~${fmt(avgPerDay * 7, 1)} km nädalas`;
+      document.getElementById("avgPerDaySub").textContent = `Tempo: ${fmt(avgPerDay, 2)} km/p`;
 
       if (totalKm >= GOAL_KM) {
         document.getElementById("projectedDate").textContent = "Tehtud! 🎉";
@@ -610,6 +881,12 @@
       document.getElementById("activeDays").textContent = `${activeDays} / ${dayOfYear}`;
       document.getElementById("activePercent").textContent = `${Math.round((activeDays / dayOfYear) * 100)}% päevadest`;
 
+      // Virtuaalne teekond
+      renderJourney(totalKm);
+
+      // Aktiivsuskalender
+      renderHeatmap(dailyMap, today);
+
       // Viimati uuendatud
       if (data.last_updated) {
         const d = new Date(data.last_updated);
@@ -618,8 +895,8 @@
       }
 
       // Graafikud
-      renderCumulativeChart(data.monthly_km || new Array(12).fill(0), today);
-      renderMonthlyChart(data.monthly_km || new Array(12).fill(0));
+      renderCumulativeChart(monthlyKm, today);
+      renderMonthlyChart(monthlyKm);
 
       // Viimased jalutuskäigud
       const list = document.getElementById("walkList");
@@ -636,6 +913,130 @@
             <div class="walk-km">${fmt(w.distance_km, 2)} km</div>
           </li>
         `).join("");
+      }
+    }
+
+    function renderWeekAndMonthBars(dailyMap, monthlyKm, today) {
+      // Selle nädala (E-P) summa
+      const dayIdx = (today.getDay() + 6) % 7; // 0 = E, 6 = P
+      const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - dayIdx);
+      let weekKm = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        weekKm += dailyMap[formatLocalDate(d)] || 0;
+      }
+      const weekPct = Math.min(100, (weekKm / WEEKLY_NORM) * 100);
+      const weekRem = Math.max(0, WEEKLY_NORM - weekKm);
+      document.getElementById("weekKmText").textContent = `${fmt(weekKm, 1)} / ${fmt(WEEKLY_NORM, 1)} km`;
+      const weekFill = document.getElementById("weekFill");
+      weekFill.style.width = `${weekPct}%`;
+      weekFill.className = "progress-fill" + (weekKm >= WEEKLY_NORM ? " done" : "");
+      document.getElementById("weekPctText").textContent = `${Math.round((weekKm / WEEKLY_NORM) * 100)}% täidetud`;
+      document.getElementById("weekRemainText").textContent = weekRem > 0 ? `${fmt(weekRem, 1)} km minna` : "Nädala norm täis! ✅";
+
+      // Selle kuu summa
+      const currentMonth = today.getFullYear() === YEAR ? today.getMonth() : 0;
+      const monthKm = monthlyKm[currentMonth] || 0;
+      const monthPct = Math.min(100, (monthKm / MONTHLY_NORM) * 100);
+      const monthRem = Math.max(0, MONTHLY_NORM - monthKm);
+      document.getElementById("monthTitle").textContent = `${FULL_MONTH_NAMES[currentMonth]} norm`;
+      document.getElementById("monthKmText").textContent = `${fmt(monthKm, 1)} / ${fmt(MONTHLY_NORM, 1)} km`;
+      const monthFill = document.getElementById("monthFill");
+      monthFill.style.width = `${monthPct}%`;
+      monthFill.className = "progress-fill" + (monthKm >= MONTHLY_NORM ? " done" : "");
+      document.getElementById("monthPctText").textContent = `${Math.round((monthKm / MONTHLY_NORM) * 100)}% täidetud`;
+      document.getElementById("monthRemainText").textContent = monthRem > 0 ? `${fmt(monthRem, 1)} km minna` : "Kuu norm täis! ✅";
+    }
+
+    function calculateStreaks(dailyMap, today) {
+      // Praegune seeria (kui täna pole veel kõndinud, kontrolli eilset)
+      let current = 0;
+      let check = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (!(dailyMap[formatLocalDate(check)] > 0)) {
+        check.setDate(check.getDate() - 1);
+      }
+      while (dailyMap[formatLocalDate(check)] > 0) {
+        current++;
+        check.setDate(check.getDate() - 1);
+      }
+
+      // Aasta pikim seeria
+      let longest = 0;
+      let run = 0;
+      for (let i = 0; i < DAYS_IN_YEAR; i++) {
+        const dStr = formatLocalDate(new Date(YEAR, 0, 1 + i));
+        if (dailyMap[dStr] > 0) {
+          run++;
+          if (run > longest) longest = run;
+        } else {
+          run = 0;
+        }
+      }
+
+      return { current, longest };
+    }
+
+    function renderJourney(totalKm) {
+      const pct = Math.min(100, (totalKm / GOAL_KM) * 100);
+      document.getElementById("journeyFill").style.width = `${pct}%`;
+
+      const nextMilestone = MILESTONES.find(m => m.km > totalKm);
+      const nextEl = document.getElementById("journeyNext");
+      if (nextMilestone) {
+        const toGo = nextMilestone.km - totalKm;
+        nextEl.textContent = `Järgmine peatus: ${nextMilestone.city} (${fmt(toGo, 1)} km minna)`;
+      } else {
+        nextEl.textContent = "Oled jõudnud Varssavisse – 1000 km täis! 🎉";
+      }
+
+      const container = document.getElementById("milestonesList");
+      container.innerHTML = MILESTONES.map(m => {
+        const reached = totalKm >= m.km;
+        const isNext = nextMilestone && nextMilestone.city === m.city;
+        const cls = reached ? "reached" : (isNext ? "next" : "");
+        const icon = reached ? "✅" : (isNext ? "📍" : "⬜");
+        return `
+          <div class="milestone ${cls}">
+            <div class="milestone-city"><span>${m.city}</span><span>${icon}</span></div>
+            <div class="milestone-km">${m.km} km</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderHeatmap(dailyMap, today) {
+      const grid = document.getElementById("heatmapGrid");
+      const info = document.getElementById("heatmapInfo");
+      const todayStr = formatLocalDate(today);
+      grid.innerHTML = "";
+
+      // Tühjad ruudud enne 1. jaanuari, et nädalapäevad (E-P) jookseksid õigesti
+      const jan1 = new Date(YEAR, 0, 1);
+      const startOffset = (jan1.getDay() + 6) % 7;
+      for (let i = 0; i < startOffset; i++) {
+        const empty = document.createElement("div");
+        empty.className = "heat-cell empty";
+        grid.appendChild(empty);
+      }
+
+      for (let i = 0; i < DAYS_IN_YEAR; i++) {
+        const d = new Date(YEAR, 0, 1 + i);
+        const dStr = formatLocalDate(d);
+        const km = dailyMap[dStr] || 0;
+
+        let level = "";
+        if (km >= 8) level = "l4";
+        else if (km >= 5) level = "l3";
+        else if (km >= 2.74) level = "l2";
+        else if (km > 0) level = "l1";
+
+        const cell = document.createElement("div");
+        cell.className = `heat-cell ${level}` + (dStr === todayStr ? " today" : "");
+        const label = `${dStr}: ${km > 0 ? fmt(km, 2) + " km" : "0 km"}`;
+        cell.title = label;
+        cell.addEventListener("mouseenter", () => { info.textContent = label; });
+        cell.addEventListener("click", () => { info.textContent = label; });
+        grid.appendChild(cell);
       }
     }
 
