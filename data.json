@@ -1,13 +1,13 @@
 {
   "year": 2027,
   "goal_km": 1000.0,
-  "total_km": 3.18,
-  "total_hours": 0.7,
-  "longest_walk_km": 3.18,
-  "walk_count": 1,
-  "active_days": 1,
+  "total_km": 7.28,
+  "total_hours": 1.7,
+  "longest_walk_km": 4.1,
+  "walk_count": 2,
+  "active_days": 2,
   "monthly_km": [
-    3.18,
+    7.28,
     0.0,
     0.0,
     0.0,
@@ -25,10 +25,21 @@
       "date": "2027-01-01",
       "km": 3.18,
       "cumulative_km": 3.18
+    },
+    {
+      "date": "2027-01-02",
+      "km": 4.1,
+      "cumulative_km": 7.28
     }
   ],
-  "last_updated": "2027-01-02T06:31:12.101049+00:00",
+  "last_updated": "2027-01-02T12:15:45.138555+00:00",
   "recent_walks": [
+    {
+      "date": "2027-01-02",
+      "name": "Saku Walking",
+      "distance_km": 4.1,
+      "duration_min": 61
+    },
     {
       "date": "2027-01-01",
       "name": "Saku Walking",
